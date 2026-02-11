@@ -1,0 +1,167 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Province {
+  id             String        @id @default(uuid())
+  name           String
+  municipalities Municipality[]
+  isDeleted      Boolean       @default(false)
+}
+
+model Municipality {
+  id         String        @id @default(uuid())
+  name       String
+  province   Province      @relation(fields: [provinceId], references: [id])
+  provinceId String
+  communes   Commune[]
+  isDeleted      Boolean       @default(false)
+}
+
+model Commune {
+  id               String        @id @default(uuid())
+  name             String
+  municipality     Municipality @relation(fields: [municipalityId], references: [id])
+  municipalityId   String
+  neighborhoods    Neighborhood[]
+  isDeleted      Boolean       @default(false)
+}
+
+model Neighborhood {
+  id         String        @id @default(uuid())
+  name       String
+  commune    Commune       @relation(fields: [communeId], references: [id])
+  communeId  String
+  listProjects    Project[]  @relation("ProjectNeighborhood")
+  isDeleted      Boolean       @default(false)
+}
+
+model Project {
+  id               String         @id @default(uuid())
+  code             String         @unique
+  name             String
+  auditor          String
+  contractor       String
+  characteristics  String
+  startDate        DateTime
+  endDate          DateTime
+  listNeighborhood Neighborhood[] @relation("ProjectNeighborhood")
+  listAuditors     Auditor[]      @relation("AuditorProject")
+  complaints       Complaint[]
+  createdAt        DateTime       @default(now())
+  isDeleted      Boolean       @default(false)
+}
+
+model Auditor {
+  id            String       @id @default(uuid())
+  firstName     String
+  lastName      String
+  phone         String
+  email         String       @unique
+  username      String       @unique
+  password      String
+  position      String
+  profileId     String
+  profile       Profile    @relation(fields: [profileId], references: [id])
+  listProject   Project[]    @relation("AuditorProject")
+  isFirstTime   Boolean      @default(true)
+  createdAt     DateTime     @default(now())
+  isDeleted     Boolean       @default(false)
+
+  passwordResetTokens PasswordResetToken[]
+}
+
+enum ComplaintStatus {
+  NotSolved
+  Forwarded
+  Solved
+  ResolutionTime
+}
+
+model Complaint {
+  id                      String       @id @default(uuid())
+  ticket                  Int          @default(autoincrement())
+  referenceNumber         String       @unique
+  receivedAt              DateTime     @default(now())
+  title                   String     @default("")
+  firstName               String
+  lastName                String
+  age                     String
+  gender                  String
+  occupation              String
+  email                   String
+  phone                   String
+  category                String
+  categoryDescription     String
+  description             String
+  type                    String
+  typeDescription         String
+  channel                 String
+  responsibleOrganization String
+  forwarddate             String   @default("")
+  forwardTo               String   @default("")
+  forwardReason           String   @default("")
+  projectId               String
+  project                 Project    @relation(fields: [projectId], references: [id])
+  duration                String     @default("")
+  status                  ComplaintStatus
+  activities              ComplaintActivity[]
+  resolutionSummary       String?
+  resolutionSolvedBy      String @default("")
+  resolutionJustification String @default("")
+  resolutionDate          DateTime?
+  satisfactionLevel       String?
+  createdAt               DateTime   @default(now())
+  attachment              String     @default("")
+  isDeleted               Boolean           @default(false)
+  username                String   @default("")
+}
+
+model ComplaintActivity {
+  id                               String       @id @default(uuid())
+  complaintId                      String
+  complaint                        Complaint    @relation(fields: [complaintId], references: [id])
+  description                      String
+  createdAt                        DateTime   @default(now())
+  username                         String
+  isDeleted      Boolean       @default(false)
+}
+
+
+model Profile {
+  id          String       @id @default(uuid())
+  name        String
+  permissions Permission[] @relation("ProfilePermissions")
+  auditors    Auditor[]
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  isDeleted   Boolean      @default(false)
+}
+
+model Permission {
+  id          String       @id @default(uuid())
+  action      String
+  description String?
+  profiles    Profile[]    @relation("ProfilePermissions")
+  isDeleted   Boolean      @default(false)
+}
+
+model PasswordResetToken {
+  id         String   @id @default(cuid())
+  token      String   @unique @db.VarChar(255)
+  userId     String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  usedAt     DateTime?
+
+  user       Auditor     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([token], name: "idx_password_reset_tokens_token")
+  @@index([userId], name: "idx_password_reset_tokens_user_id")
+  @@index([expiresAt], name: "idx_password_reset_tokens_expires_at")
+}
