@@ -7,7 +7,7 @@ e sim fica com a mão aberta para a defesa em caso ele queira entrar na queda
 
 Manter a mão aberta e a boa postura, 
 não deixar ele baixar a mão, continuar a mão em cima, 
-se tentar baixar, faz um circulo e sobreA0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
+se tentar baixar, faz um circulo e sobre
 sempre mover-se para a esquerda(porque: sou directo e a minha entrada é para a esquerda)
 
 Lutar para melhor posicão:
@@ -17,8 +17,3 @@ Lutar para melhor posicão:
 se ele pegar uma das tuas mão, puxe e pega a outra
 sempre se mover na direção da entrada em que o parceira vai querer entrar
 sempre se mover na minha posicao, direita
-
-
-
-
-http://16.171.169.136:4000/
